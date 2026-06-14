@@ -1,0 +1,155 @@
+{
+  "title": "DevPulse Overview",
+  "uid": "devpulse-overview",
+  "version": 1,
+  "schemaVersion": 38,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Webhooks Processed (1h)",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "targets": [{
+        "datasource": "Prometheus",
+        "expr": "increase(devpulse_jobs_total{queue=\"webhook-processing\",status=\"completed\"}[1h])",
+        "legendFormat": "Processed"
+      }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "green", "value": 0 }] } } }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Active WebSocket Connections",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "targets": [{
+        "datasource": "Prometheus",
+        "expr": "devpulse_websocket_connections",
+        "legendFormat": "Connections"
+      }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "blue", "value": 0 }] } } }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Notifications Sent (1h)",
+      "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
+      "targets": [{
+        "datasource": "Prometheus",
+        "expr": "increase(devpulse_notifications_total{status=\"sent\"}[1h])",
+        "legendFormat": "Sent"
+      }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "steps": [{ "color": "green", "value": 0 }, { "color": "orange", "value": 50 }] } } }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Cache Hit Rate",
+      "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+      "targets": [{
+        "datasource": "Prometheus",
+        "expr": "rate(devpulse_cache_operations_total{result=\"hit\"}[5m]) / rate(devpulse_cache_operations_total[5m]) * 100",
+        "legendFormat": "Hit Rate %"
+      }],
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "unit": "percent" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "unit": "percent", "thresholds": { "steps": [{ "color": "red", "value": 0 }, { "color": "orange", "value": 60 }, { "color": "green", "value": 80 }] } } }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Webhook Processing Latency (p50 / p95 / p99)",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "histogram_quantile(0.50, rate(devpulse_webhook_processing_duration_seconds_bucket[5m]))",
+          "legendFormat": "p50"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "histogram_quantile(0.95, rate(devpulse_webhook_processing_duration_seconds_bucket[5m]))",
+          "legendFormat": "p95"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "histogram_quantile(0.99, rate(devpulse_webhook_processing_duration_seconds_bucket[5m]))",
+          "legendFormat": "p99"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s", "color": { "mode": "palette-classic" } } }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "DB Query Latency (p95)",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "targets": [{
+        "datasource": "Prometheus",
+        "expr": "histogram_quantile(0.95, rate(devpulse_db_query_duration_seconds_bucket[5m])) by (query)",
+        "legendFormat": "{{query}}"
+      }],
+      "fieldConfig": { "defaults": { "unit": "s", "color": { "mode": "palette-classic" } } }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "HTTP Request Rate by Route",
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
+      "targets": [{
+        "datasource": "Prometheus",
+        "expr": "rate(devpulse_http_request_duration_seconds_count[5m]) by (route, method)",
+        "legendFormat": "{{method}} {{route}}"
+      }],
+      "fieldConfig": { "defaults": { "unit": "reqps", "color": { "mode": "palette-classic" } } }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "BullMQ Job Processing Rate",
+      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "rate(devpulse_jobs_total{status=\"completed\"}[5m]) by (queue)",
+          "legendFormat": "{{queue}} completed"
+        },
+        {
+          "datasource": "Prometheus",
+          "expr": "rate(devpulse_jobs_total{status=\"failed\"}[5m]) by (queue)",
+          "legendFormat": "{{queue}} failed"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops", "color": { "mode": "palette-classic" } } }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Process Memory Usage",
+      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 6 },
+      "targets": [{
+        "datasource": "Prometheus",
+        "expr": "process_resident_memory_bytes{app=\"devpulse\"}",
+        "legendFormat": "RSS Memory"
+      }],
+      "fieldConfig": { "defaults": { "unit": "bytes", "color": { "mode": "palette-classic" } } }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Notification Dispatch by Channel",
+      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 6 },
+      "targets": [
+        {
+          "datasource": "Prometheus",
+          "expr": "rate(devpulse_notifications_total[5m]) by (channel, status)",
+          "legendFormat": "{{channel}} {{status}}"
+        }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops", "color": { "mode": "palette-classic" } } }
+    }
+  ]
+}

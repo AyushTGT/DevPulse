@@ -1,0 +1,11 @@
+[build]
+builder = "dockerfile"
+dockerfilePath = "docker/backend.Dockerfile"
+buildTarget = "production"
+
+[deploy]
+startCommand = "python -m app.db.migrate && python server.py"
+healthcheckPath = "/health"
+healthcheckTimeout = 30
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 3

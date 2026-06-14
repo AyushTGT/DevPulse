@@ -1,0 +1,32 @@
+# Web framework
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+
+# Database
+asyncpg==0.30.0
+
+# Redis + Job Queue
+redis[asyncio]==5.2.1
+arq==0.26.1
+
+# Auth & Crypto
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# HTTP client (Slack/webhook notifications)
+httpx==0.28.1
+
+# Email
+aiosmtplib==3.0.2
+
+# Observability
+prometheus-client==0.21.1
+structlog==24.4.0
+
+# Config validation
+pydantic==2.10.3
+pydantic-settings==2.6.1
+
+# Utilities
+python-multipart==0.0.19
+python-dotenv==1.0.1
